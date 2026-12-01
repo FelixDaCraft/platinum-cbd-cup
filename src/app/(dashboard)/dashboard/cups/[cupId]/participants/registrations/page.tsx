@@ -49,6 +49,11 @@ import {
 } from "~/lib/registration-checkout";
 import { formatPhone } from "~/lib/validations/producer";
 import {
+  registrationSortOptions,
+  sortRegistrations,
+  type RegistrationSort,
+} from "~/lib/registration-sort";
+import {
   OrganizerShipmentForm,
   ParcelCell,
   parcelFilters,
@@ -183,6 +188,7 @@ export default function CupRegistrationsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [parcelFilter, setParcelFilter] = useState<string>("all");
+  const [sort, setSort] = useState<RegistrationSort>("date_desc");
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -286,10 +292,13 @@ export default function CupRegistrationsPage() {
     return null;
   }
 
-  const registrations = allRegistrations.filter(
-    (r) =>
-      matchesParcours(r.checkout.state, statusFilter) &&
-      (parcelFilter === "all" || r.shipment.state === parcelFilter)
+  const registrations = sortRegistrations(
+    allRegistrations.filter(
+      (r) =>
+        matchesParcours(r.checkout.state, statusFilter) &&
+        (parcelFilter === "all" || r.shipment.state === parcelFilter)
+    ),
+    sort
   );
   const competing = allRegistrations.filter((r) => isCompeting(r.checkout.state));
   const confirmedCount = competing.length;
@@ -373,6 +382,20 @@ export default function CupRegistrationsPage() {
                 {parcelFilters.map((f) => (
                   <SelectItem key={f.value} value={f.value}>
                     {f.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full sm:w-[210px]">
+            <Select value={sort} onValueChange={(v) => setSort(v as RegistrationSort)}>
+              <SelectTrigger className="h-9" aria-label="Trier les inscriptions">
+                <SelectValue placeholder="Tri" />
+              </SelectTrigger>
+              <SelectContent>
+                {registrationSortOptions.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
                   </SelectItem>
                 ))}
               </SelectContent>
