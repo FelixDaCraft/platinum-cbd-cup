@@ -12,7 +12,7 @@
     "calendarAria": "Calendrier de l'édition {year}",
     "places": {
       "full": "Complet",
-      "low": "{count, plural, one {Plus qu'# place} other {Plus que # places}}",
+      "low": "{count, plural, one {Plus qu’# place} other {Plus que # places}}",
       "remaining": "{count, plural, one {# place restante} other {# places restantes}}"
     },
     "tier": { "andAbove": "{min} et plus", "between": "{min} à {max}" },
