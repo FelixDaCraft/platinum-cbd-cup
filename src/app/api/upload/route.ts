@@ -17,7 +17,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir, unlink } from "fs/promises";
 import { existsSync } from "fs";
 import path from "path";
-import sharp from "sharp";
 import { db } from "~/server/db";
 import type { UserRole } from "~/server/db/schema/auth";
 import {
@@ -27,17 +26,14 @@ import {
   requireSession,
 } from "../_lib/route-auth";
 import { consumeUploadBudget, refundUploadBudget } from "./_lib/budget";
+import { toPng, toWebp } from "./_lib/convert-image";
 import { SNIFFED_TYPES, sniffType, type UploadKind } from "./_lib/file-type";
 
 // Configuration
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB for images (increased for better quality)
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for documents
-const WEBP_QUALITY = 92; // High quality to avoid pixelation
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 const UPLOAD_ROOT = path.resolve(UPLOAD_DIR);
-// Guards against decompression bombs: a 50MP source is already far above
-// anything a logo or a press picture needs.
-const MAX_INPUT_PIXELS = 50_000_000;
 
 const ORGANIZER: readonly UserRole[] = ["organizer"];
 
@@ -232,27 +228,7 @@ export async function POST(request: NextRequest) {
     let compressionRatio = 0;
 
     if (isImage) {
-      // WebP options for high quality output
-      const webpOptions = {
-        quality: WEBP_QUALITY,
-        smartSubsample: true, // Better chroma subsampling
-        effort: 4, // Balanced encoding effort (0-6, higher = better compression but slower)
-      };
-      const sharpOptions = { limitInputPixels: MAX_INPUT_PIXELS };
-
-      // Convert images to WebP using Sharp
-      if (sniffed === "svg") {
-        // SVG needs special handling - convert to PNG first then WebP
-        outputBuffer = await sharp(buffer, sharpOptions)
-          .png()
-          .webp(webpOptions)
-          .toBuffer();
-      } else {
-        // Direct conversion to WebP with high quality settings
-        outputBuffer = await sharp(buffer, sharpOptions)
-          .webp(webpOptions)
-          .toBuffer();
-      }
+      outputBuffer = await toWebp(buffer, { svg: sniffed === "svg" });
       outputExtension = "webp";
       compressionRatio = Math.round((1 - outputBuffer.length / file.size) * 100);
     } else {
@@ -273,9 +249,7 @@ export async function POST(request: NextRequest) {
     let pngUrl: string | null = null;
     if (isImage && outputExtension === "webp") {
       const pngFilename = filename.replace(/\.webp$/, ".png");
-      const pngBuffer = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
-        .png({ quality: 90 })
-        .toBuffer();
+      const pngBuffer = await toPng(buffer);
       await writeFile(path.join(uploadDir, pngFilename), pngBuffer);
       pngUrl = folder
         ? `/uploads/${folder}/${pngFilename}`
