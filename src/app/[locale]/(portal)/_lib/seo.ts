@@ -34,10 +34,10 @@ export function canonical(path = "/"): string {
  * fournir une image — la sienne, ou celle-ci.
  */
 export const OG_IMAGE_PAR_DEFAUT = {
-  url: `${baseUrl()}/og.png?v=1`,
+  url: `${baseUrl()}/og.png?v=2`,
   width: 1200,
   height: 630,
-  alt: "Platinum CBD Cup — le concours de référence des meilleurs CBD de France",
+  alt: "Platinum CBD Cup, 5ème édition, 2027",
 };
 
 /**

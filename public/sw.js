@@ -4,7 +4,7 @@
 // certificats d'analyse (/uploads/lab-analyses) pouvaient jusqu'ici finir
 // dans le cache, et un simple renommage est le seul moyen de vider ceux
 // qui y sont déjà chez les visiteurs.
-const CACHE_NAME = 'platinum-cbd-cup-v3';
+const CACHE_NAME = 'platinum-cbd-cup-v4';
 
 /**
  * Espaces authentifiés : leur HTML ne doit JAMAIS entrer dans le cache.
