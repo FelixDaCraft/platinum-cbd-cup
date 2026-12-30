@@ -43,7 +43,10 @@ const EMPTY_SPECIMEN = {
   hasCoa: false,
 } as const;
 
-/** Taux de Δ9-THC maximal admis par la réglementation européenne, en %. */
+/**
+ * Taux de Δ9-THC réglementaire cité dans l'attestation du producteur, en %.
+ * Il ne bloque pas l'ajout au panier.
+ */
 const MAX_THC_PERCENT = 0.3;
 
 /** Taux affiché selon la langue : 0.3 → « 0,3 % », « 0.3% »… */
@@ -280,10 +283,6 @@ export default function RegisterPage() {
     const thc = Number(data.thc.replace(",", "."));
     if (!data.thc.trim() || Number.isNaN(thc)) {
       setSubmitError(t("errorThcMissing"));
-      return;
-    }
-    if (thc > MAX_THC_PERCENT) {
-      setSubmitError(t("errorThcTooHigh", { value: data.thc, limit: MAX_THC_LABEL }));
       return;
     }
 
@@ -632,7 +631,6 @@ export default function RegisterPage() {
                     placeholder={t("thcPlaceholder")}
                     value={data.thc}
                     onChange={(v) => set("thc", v)}
-                    hint={t("thcHint", { limit: MAX_THC_LABEL })}
                     required
                   />
                   <Field
