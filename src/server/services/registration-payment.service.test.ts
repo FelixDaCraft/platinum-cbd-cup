@@ -291,6 +291,7 @@ describe("renderRegistrationConfirmationEmail", () => {
     expect(html).toContain("Thomas RABAUD");
     expect(html).toContain("212 Buron");
     expect(html).toContain("85220 Coëx");
+    expect(html).toContain("France");
   });
 
   it("rappelle les quantités attendues", () => {

@@ -332,7 +332,7 @@ async function sendRegistrationConfirmationEmail(params: {
  * Adresse de réception des échantillons. Unique pour toutes les catégories ;
  * à déplacer dans la configuration de la cup le jour où elle en dépendra.
  */
-export const SAMPLE_SHIPPING_ADDRESS = ["Thomas RABAUD", "212 Buron", "85220 Coëx"] as const;
+export const SAMPLE_SHIPPING_ADDRESS = ["Thomas RABAUD", "212 Buron", "85220 Coëx", "France"] as const;
 
 /**
  * Quantités attendues par type de produit, rappelées à la confirmation.
