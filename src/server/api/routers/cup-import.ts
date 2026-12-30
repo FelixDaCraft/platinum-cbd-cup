@@ -369,7 +369,9 @@ export const cupImportRouter = createTRPCRouter({
                 id: producerId,
                 userId: user.id,
                 companyName: producer.entreprise ?? producer.nom,
-                brandName: producer.nom,
+                // La marque est publiée (réseaux, widget) : jamais le nom de la
+                // personne quand l'entreprise est connue.
+                brandName: producer.entreprise ?? producer.nom,
                 phone: producer.telephone,
                 address: producer.adresse,
               });
