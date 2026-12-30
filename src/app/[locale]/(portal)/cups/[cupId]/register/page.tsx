@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "~/i18n/navigation";
-import { formatDate, formatPrice, intlLocale, localizePath, type Locale } from "~/i18n/locales";
+import { formatDate, formatPrice, localizePath, type Locale } from "~/i18n/locales";
 import { samplesDeadlineEnd } from "~/lib/parcel-shipment";
 import { useServerError } from "~/i18n/server-error";
 
@@ -42,20 +42,6 @@ const EMPTY_SPECIMEN = {
   cbd: "",
   hasCoa: false,
 } as const;
-
-/**
- * Taux de Δ9-THC réglementaire cité dans l'attestation du producteur, en %.
- * Il ne bloque pas l'ajout au panier.
- */
-const MAX_THC_PERCENT = 0.3;
-
-/** Taux affiché selon la langue : 0.3 → « 0,3 % », « 0.3% »… */
-function thcLimitLabel(locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale(locale), {
-    style: "percent",
-    maximumFractionDigits: 1,
-  }).format(MAX_THC_PERCENT / 100);
-}
 
 // ---------------------------------------------------------------------------
 // Stepper sub-component
@@ -141,7 +127,6 @@ export default function RegisterPage() {
   const locale = useLocale() as Locale;
   const serverError = useServerError();
   const formatEuros = (cents: number) => formatPrice(cents, locale);
-  const MAX_THC_LABEL = thcLimitLabel(locale);
   const placesText = (remaining: number) =>
     remaining <= 3
       ? tEdition("places.low", { count: remaining })
@@ -835,7 +820,6 @@ export default function RegisterPage() {
                 <span style={{ fontSize: 16, lineHeight: 1.5, color: "var(--fg-2)" }}>
                   {/* Nouvel onglet : le producteur ne perd pas son panier. */}
                   {t.rich("acceptTerms", {
-                    limit: MAX_THC_LABEL,
                     rules: (c) => (
                       <a
                         href={localizePath("/reglement", locale)}
